@@ -165,6 +165,14 @@ jobs:
                    xt/transport-03-io.t xt/stress-03-tunnel-throughput.t \
                    xt/core-01-access-log-streaming.t
 
+      - name: h2spec conformance
+        if: matrix.perl-version == '5.42'
+        run: |
+          curl -sSL -o /tmp/h2spec.tar.gz https://github.com/summerwind/h2spec/releases/download/v2.6.0/h2spec_linux_amd64.tar.gz
+          echo "157ee0de702e01ad40e752dbf074b366027e550c8e7504f9450da2809e279318  /tmp/h2spec.tar.gz" | sha256sum -c -
+          tar xzf /tmp/h2spec.tar.gz -C /usr/local/bin h2spec
+          prove -bv t/h2-54-h2spec.t
+
   linux-arm:
     # ARM64 Ubuntu runner - catches arch-specific issues (pointer size,
     # alignment, memory order) that x86_64 smokers miss.
