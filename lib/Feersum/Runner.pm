@@ -244,6 +244,8 @@ my @SIMPLE_SETTINGS = (
     [read_timeout         => 'read_timeout'],
     [header_timeout       => 'header_timeout'],
     [write_timeout        => 'write_timeout'],
+    [body_timeout         => 'body_timeout'],
+    [response_idle_timeout => 'response_idle_timeout'],
     [max_connection_reqs  => 'max_connection_reqs'],
     [read_priority        => 'read_priority'],
     [write_priority       => 'write_priority'],
@@ -799,8 +801,8 @@ sub _run_hot_restart_master { ## no critic (ProhibitExcessComplexity)
         EV::break unless $current_pid || $pending_pid || %retiring;
 
         # Backstop for a generation wedged in app code, whose own deadline never
-        # runs; set later than that deadline so the graceful path goes first.
-        $master_death = EV::timer $drain_deadline, 0, sub {
+        # runs; set later than that and any retirement deadline, so those go first.
+        $master_death = EV::timer $drain_deadline + DEATH_TIMER_INCR, 0, sub {
             $quiet or warn "Feersum [$$]: master shutdown timed out, forcing\n";
             for my $p (grep { $_ } $current_pid, $pending_pid, keys %retiring) {
                 kill 'KILL', $p;
@@ -1689,6 +1691,15 @@ Seconds allowed to receive complete request headers (default: 10; 0 disables).
 
 Seconds allowed for a stalled response write before the connection is closed
 (default: 0, disabled).
+
+=item body_timeout
+
+Seconds allowed to receive a complete request body (default: 0, disabled).
+
+=item response_idle_timeout
+
+Seconds a streaming response may go without an application write before it is
+closed (default: 0, disabled).
 
 =item max_connection_reqs
 
