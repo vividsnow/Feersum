@@ -1,5 +1,17 @@
 Revision history for Perl extension Feersum
 
+        1.513:
+        - new body_timeout(): a deadline for receiving a request body, off by default
+        - new response_idle_timeout(): closes a streaming response whose app stops
+          writing, off by default
+        - fix: an overloaded object as a body element or write() argument was
+          sent as its referent (usually empty); it is now sent as its string
+        - fix: graceful shutdown or worker retirement could cut off the end of an
+          HTTP/2 response the client was still receiving
+        - fix: Feersum::Runner exited 1 with "master shutdown timed out" when
+          stopped right after a reload
+        - no TCP_DEFER_ACCEPT warning on systems without it (GNU/Hurd)
+
 1.511 Sat Dec 5 00:14:45 2026 +0300
         - faster HTTP/2, TLS and native paths; less memory on big or idle TLS
         - timer-made writes are sent when the timer returns; no handle DESTROY
